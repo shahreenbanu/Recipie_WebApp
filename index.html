@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes & Recipes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-pink': '#FFE4E6',
+                        'pastel-blue': '#E0F2FE',
+                        'pastel-green': '#ECFDF5',
+                        'pastel-purple': '#F3E8FF',
+                        'pastel-yellow': '#FEFCE8',
+                        'soft-coral': '#FED7D7',
+                        'soft-mint': '#C6F6D5',
+                        'soft-lavender': '#E9D8FD'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-pink via-pastel-blue to-pastel-green min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-sm shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-gray-800 cursor-pointer" onclick="showHome()">My Journal 📝</h1>
+                <div class="flex items-center space-x-6">
+                    <button onclick="showHome()" class="nav-btn text-gray-700 hover:text-pink-500 font-medium transition-colors">Home</button>
+                    <button onclick="showNotes()" class="nav-btn text-gray-700 hover:text-blue-500 font-medium transition-colors">Notes</button>
+                    <button onclick="showRecipes()" class="nav-btn text-gray-700 hover:text-green-500 font-medium transition-colors">Recipes</button>
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search..." class="pl-10 pr-4 py-2 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white/90" oninput="handleSearch()">
+                        <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <!-- Home Page -->
+        <div id="homePage" class="fade-in">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-bold text-gray-800 mb-4">Welcome to Your Digital Journal</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">Organize your thoughts, ideas, and favorite recipes all in one beautiful place</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="card-hover bg-gradient-to-br from-pastel-purple to-soft-lavender rounded-3xl p-8 text-center cursor-pointer shadow-lg" onclick="showNotes()">
+                    <div class="text-6xl mb-4">📝</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">My Notes</h3>
+                    <p class="text-gray-600 mb-6">Capture your thoughts, ideas, and reminders in organized categories</p>
+                    <button class="bg-white text-purple-600 px-6 py-3 rounded-full font-semibold hover:bg-purple-50 transition-colors">Start Writing</button>
+                </div>
+                
+                <div class="card-hover bg-gradient-to-br from-pastel-green to-soft-mint rounded-3xl p-8 text-center cursor-pointer shadow-lg" onclick="showRecipes()">
+                    <div class="text-6xl mb-4">🍳</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">My Recipes</h3>
+                    <p class="text-gray-600 mb-6">Save and organize your favorite recipes with photos and ingredients</p>
+                    <button class="bg-white text-green-600 px-6 py-3 rounded-full font-semibold hover:bg-green-50 transition-colors">Start Cooking</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Page -->
+        <div id="notesPage" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800">My Notes 📝</h2>
+                <button onclick="showAddNote()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full font-semibold hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg">+ Add Note</button>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="mb-6 flex flex-wrap gap-3">
+                <button onclick="filterNotes('all')" class="category-filter active bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-medium hover:bg-gray-300 transition-colors">All</button>
+                <button onclick="filterNotes('school')" class="category-filter bg-blue-100 text-blue-700 px-4 py-2 rounded-full font-medium hover:bg-blue-200 transition-colors">School</button>
+                <button onclick="filterNotes('ideas')" class="category-filter bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full font-medium hover:bg-yellow-200 transition-colors">Ideas</button>
+                <button onclick="filterNotes('reminders')" class="category-filter bg-red-100 text-red-700 px-4 py-2 rounded-full font-medium hover:bg-red-200 transition-colors">Reminders</button>
+                <button onclick="filterNotes('personal')" class="category-filter bg-green-100 text-green-700 px-4 py-2 rounded-full font-medium hover:bg-green-200 transition-colors">Personal</button>
+            </div>
+            
+            <div id="notesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- Recipes Page -->
+        <div id="recipesPage" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800">My Recipes 🍳</h2>
+                <button onclick="showAddRecipe()" class="bg-gradient-to-r from-green-500 to-teal-500 text-white px-6 py-3 rounded-full font-semibold hover:from-green-600 hover:to-teal-600 transition-all shadow-lg">+ Add Recipe</button>
+            </div>
+            
+            <!-- Recipe Tags Filter -->
+            <div class="mb-6 flex flex-wrap gap-3">
+                <button onclick="filterRecipes('all')" class="recipe-filter active bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-medium hover:bg-gray-300 transition-colors">All</button>
+                <button onclick="filterRecipes('breakfast')" class="recipe-filter bg-orange-100 text-orange-700 px-4 py-2 rounded-full font-medium hover:bg-orange-200 transition-colors">Breakfast</button>
+                <button onclick="filterRecipes('lunch')" class="recipe-filter bg-blue-100 text-blue-700 px-4 py-2 rounded-full font-medium hover:bg-blue-200 transition-colors">Lunch</button>
+                <button onclick="filterRecipes('dinner')" class="recipe-filter bg-purple-100 text-purple-700 px-4 py-2 rounded-full font-medium hover:bg-purple-200 transition-colors">Dinner</button>
+                <button onclick="filterRecipes('snacks')" class="recipe-filter bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full font-medium hover:bg-yellow-200 transition-colors">Snacks</button>
+                <button onclick="filterRecipes('desserts')" class="recipe-filter bg-pink-100 text-pink-700 px-4 py-2 rounded-full font-medium hover:bg-pink-200 transition-colors">Desserts</button>
+            </div>
+            
+            <div id="recipesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- Add Note Modal -->
+    <div id="addNoteModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Add New Note</h3>
+                <button onclick="closeModal('addNoteModal')" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="addNote(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Title</label>
+                    <input type="text" id="noteTitle" required class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Category</label>
+                    <select id="noteCategory" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300">
+                        <option value="school">School</option>
+                        <option value="ideas">Ideas</option>
+                        <option value="reminders">Reminders</option>
+                        <option value="personal">Personal</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">Content</label>
+                    <textarea id="noteContent" required rows="6" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300" placeholder="Write your note here..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-pink-600 transition-all">Save Note</button>
+                    <button type="button" onclick="closeModal('addNoteModal')" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Recipe Modal -->
+    <div id="addRecipeModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Add New Recipe</h3>
+                <button onclick="closeModal('addRecipeModal')" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="addRecipe(event)">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Recipe Title</label>
+                        <input type="text" id="recipeTitle" required class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-300">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Tag</label>
+                        <select id="recipeTag" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-300">
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="desserts">Desserts</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-gray-700 font-medium mb-2">Ingredients (one per line)</label>
+                    <textarea id="recipeIngredients" required rows="4" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-300" placeholder="2 cups flour&#10;1 cup sugar&#10;3 eggs"></textarea>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-gray-700 font-medium mb-2">Instructions (one step per line)</label>
+                    <textarea id="recipeInstructions" required rows="4" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-300" placeholder="Preheat oven to 350°F&#10;Mix dry ingredients&#10;Add wet ingredients"></textarea>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-green-500 to-teal-500 text-white py-3 rounded-xl font-semibold hover:from-green-600 hover:to-teal-600 transition-all">Save Recipe</button>
+                    <button type="button" onclick="closeModal('addRecipeModal')" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Detail Modal -->
+    <div id="noteDetailModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="noteDetailTitle" class="text-2xl font-bold text-gray-800"></h3>
+                <button onclick="closeModal('noteDetailModal')" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="noteDetailCategory" class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4"></div>
+            <div id="noteDetailContent" class="text-gray-700 whitespace-pre-wrap"></div>
+        </div>
+    </div>
+
+    <!-- Recipe Detail Modal -->
+    <div id="recipeDetailModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="recipeDetailTitle" class="text-3xl font-bold text-gray-800"></h3>
+                <button onclick="closeModal('recipeDetailModal')" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="recipeDetailTag" class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-6"></div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4">Ingredients</h4>
+                    <div id="recipeDetailIngredients" class="space-y-2"></div>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-4">Instructions</h4>
+                    <div id="recipeDetailInstructions" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+        let recipes = JSON.parse(localStorage.getItem('recipes') || '[]');
+        let currentPage = 'home';
+
+        // Initialize with sample data if empty
+        if (notes.length === 0) {
+            notes = [
+                {
+                    id: 1,
+                    title: "Welcome to Your Notes!",
+                    category: "ideas",
+                    content: "This is your first note! Click on any note to read it fully. You can organize your thoughts by categories like school, ideas, reminders, and personal notes.",
+                    date: new Date().toLocaleDateString()
+                }
+            ];
+            localStorage.setItem('notes', JSON.stringify(notes));
+        }
+
+        if (recipes.length === 0) {
+            recipes = [
+                {
+                    id: 1,
+                    title: "Perfect Pancakes",
+                    tag: "breakfast",
+                    ingredients: ["2 cups all-purpose flour", "2 tablespoons sugar", "2 teaspoons baking powder", "1 teaspoon salt", "2 eggs", "1¾ cups milk", "¼ cup melted butter"],
+                    instructions: ["Mix dry ingredients in a large bowl", "In another bowl, whisk eggs, milk, and melted butter", "Combine wet and dry ingredients until just mixed", "Heat griddle over medium heat", "Pour ¼ cup batter for each pancake", "Cook until bubbles form, then flip", "Serve hot with syrup"],
+                    date: new Date().toLocaleDateString()
+                }
+            ];
+            localStorage.setItem('recipes', JSON.stringify(recipes));
+        }
+
+        // Navigation functions
+        function showHome() {
+            currentPage = 'home';
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('notesPage').classList.add('hidden');
+            document.getElementById('recipesPage').classList.add('hidden');
+            updateActiveNav();
+        }
+
+        function showNotes() {
+            currentPage = 'notes';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('notesPage').classList.remove('hidden');
+            document.getElementById('recipesPage').classList.add('hidden');
+            renderNotes();
+            updateActiveNav();
+        }
+
+        function showRecipes() {
+            currentPage = 'recipes';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('notesPage').classList.add('hidden');
+            document.getElementById('recipesPage').classList.remove('hidden');
+            renderRecipes();
+            updateActiveNav();
+        }
+
+        function updateActiveNav() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-pink-500', 'text-blue-500', 'text-green-500');
+                btn.classList.add('text-gray-700');
+            });
+            
+            if (currentPage === 'notes') {
+                document.querySelectorAll('.nav-btn')[1].classList.add('text-blue-500');
+            } else if (currentPage === 'recipes') {
+                document.querySelectorAll('.nav-btn')[2].classList.add('text-green-500');
+            } else {
+                document.querySelectorAll('.nav-btn')[0].classList.add('text-pink-500');
+            }
+        }
+
+        // Modal functions
+        function showAddNote() {
+            document.getElementById('addNoteModal').classList.remove('hidden');
+        }
+
+        function showAddRecipe() {
+            document.getElementById('addRecipeModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            // Reset forms
+            if (modalId === 'addNoteModal') {
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+            } else if (modalId === 'addRecipeModal') {
+                document.getElementById('recipeTitle').value = '';
+                document.getElementById('recipeIngredients').value = '';
+                document.getElementById('recipeInstructions').value = '';
+            }
+        }
+
+        // Notes functions
+        function addNote(event) {
+            event.preventDefault();
+            const title = document.getElementById('noteTitle').value;
+            const category = document.getElementById('noteCategory').value;
+            const content = document.getElementById('noteContent').value;
+            
+            const newNote = {
+                id: Date.now(),
+                title,
+                category,
+                content,
+                date: new Date().toLocaleDateString()
+            };
+            
+            notes.unshift(newNote);
+            localStorage.setItem('notes', JSON.stringify(notes));
+            closeModal('addNoteModal');
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const grid = document.getElementById('notesGrid');
+            const categoryColors = {
+                school: 'from-blue-100 to-blue-200 border-blue-300',
+                ideas: 'from-yellow-100 to-yellow-200 border-yellow-300',
+                reminders: 'from-red-100 to-red-200 border-red-300',
+                personal: 'from-green-100 to-green-200 border-green-300'
+            };
+            
+            grid.innerHTML = notes.map(note => `
+                <div class="note-card card-hover bg-gradient-to-br ${categoryColors[note.category]} border-2 rounded-2xl p-6 cursor-pointer" data-category="${note.category}" onclick="showNoteDetail(${note.id})">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-semibold text-gray-800 text-lg">${note.title}</h3>
+                        <span class="text-xs text-gray-500">${note.date}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm line-clamp-3">${note.content.substring(0, 100)}${note.content.length > 100 ? '...' : ''}</p>
+                    <div class="mt-4">
+                        <span class="inline-block px-3 py-1 bg-white/70 text-${note.category === 'school' ? 'blue' : note.category === 'ideas' ? 'yellow' : note.category === 'reminders' ? 'red' : 'green'}-700 text-xs font-medium rounded-full">${note.category}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showNoteDetail(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (note) {
+                document.getElementById('noteDetailTitle').textContent = note.title;
+                document.getElementById('noteDetailContent').textContent = note.content;
+                
+                const categoryElement = document.getElementById('noteDetailCategory');
+                categoryElement.textContent = note.category;
+                categoryElement.className = `inline-block px-3 py-1 rounded-full text-sm font-medium mb-4 bg-${note.category === 'school' ? 'blue' : note.category === 'ideas' ? 'yellow' : note.category === 'reminders' ? 'red' : 'green'}-100 text-${note.category === 'school' ? 'blue' : note.category === 'ideas' ? 'yellow' : note.category === 'reminders' ? 'red' : 'green'}-700`;
+                
+                document.getElementById('noteDetailModal').classList.remove('hidden');
+            }
+        }
+
+        function filterNotes(category) {
+            document.querySelectorAll('.category-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-gray-300');
+                btn.classList.add('bg-gray-200');
+            });
+            event.target.classList.add('active', 'bg-gray-300');
+            
+            const noteCards = document.querySelectorAll('.note-card');
+            noteCards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Recipes functions
+        function addRecipe(event) {
+            event.preventDefault();
+            const title = document.getElementById('recipeTitle').value;
+            const tag = document.getElementById('recipeTag').value;
+            const ingredients = document.getElementById('recipeIngredients').value.split('\n').filter(i => i.trim());
+            const instructions = document.getElementById('recipeInstructions').value.split('\n').filter(i => i.trim());
+            
+            const newRecipe = {
+                id: Date.now(),
+                title,
+                tag,
+                ingredients,
+                instructions,
+                date: new Date().toLocaleDateString()
+            };
+            
+            recipes.unshift(newRecipe);
+            localStorage.setItem('recipes', JSON.stringify(recipes));
+            closeModal('addRecipeModal');
+            renderRecipes();
+        }
+
+        function renderRecipes() {
+            const grid = document.getElementById('recipesGrid');
+            const tagColors = {
+                breakfast: 'from-orange-100 to-orange-200 border-orange-300',
+                lunch: 'from-blue-100 to-blue-200 border-blue-300',
+                dinner: 'from-purple-100 to-purple-200 border-purple-300',
+                snacks: 'from-yellow-100 to-yellow-200 border-yellow-300',
+                desserts: 'from-pink-100 to-pink-200 border-pink-300'
+            };
+            
+            grid.innerHTML = recipes.map(recipe => `
+                <div class="recipe-card card-hover bg-gradient-to-br ${tagColors[recipe.tag]} border-2 rounded-2xl p-6 cursor-pointer" data-tag="${recipe.tag}" onclick="showRecipeDetail(${recipe.id})">
+                    <div class="text-4xl mb-4 text-center">🍽️</div>
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-semibold text-gray-800 text-lg">${recipe.title}</h3>
+                        <span class="text-xs text-gray-500">${recipe.date}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">${recipe.ingredients.length} ingredients • ${recipe.instructions.length} steps</p>
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-white/70 text-${recipe.tag === 'breakfast' ? 'orange' : recipe.tag === 'lunch' ? 'blue' : recipe.tag === 'dinner' ? 'purple' : recipe.tag === 'snacks' ? 'yellow' : 'pink'}-700 text-xs font-medium rounded-full">${recipe.tag}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showRecipeDetail(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (recipe) {
+                document.getElementById('recipeDetailTitle').textContent = recipe.title;
+                
+                const tagElement = document.getElementById('recipeDetailTag');
+                tagElement.textContent = recipe.tag;
+                tagElement.className = `inline-block px-3 py-1 rounded-full text-sm font-medium mb-6 bg-${recipe.tag === 'breakfast' ? 'orange' : recipe.tag === 'lunch' ? 'blue' : recipe.tag === 'dinner' ? 'purple' : recipe.tag === 'snacks' ? 'yellow' : 'pink'}-100 text-${recipe.tag === 'breakfast' ? 'orange' : recipe.tag === 'lunch' ? 'blue' : recipe.tag === 'dinner' ? 'purple' : recipe.tag === 'snacks' ? 'yellow' : 'pink'}-700`;
+                
+                document.getElementById('recipeDetailIngredients').innerHTML = recipe.ingredients.map(ingredient => `
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 text-green-600 rounded focus:ring-green-500">
+                        <span class="text-gray-700">${ingredient}</span>
+                    </label>
+                `).join('');
+                
+                document.getElementById('recipeDetailInstructions').innerHTML = recipe.instructions.map((instruction, index) => `
+                    <div class="flex items-start space-x-3">
+                        <span class="flex-shrink-0 w-6 h-6 bg-green-500 text-white text-sm font-bold rounded-full flex items-center justify-center">${index + 1}</span>
+                        <span class="text-gray-700">${instruction}</span>
+                    </div>
+                `).join('');
+                
+                document.getElementById('recipeDetailModal').classList.remove('hidden');
+            }
+        }
+
+        function filterRecipes(tag) {
+            document.querySelectorAll('.recipe-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-gray-300');
+                btn.classList.add('bg-gray-200');
+            });
+            event.target.classList.add('active', 'bg-gray-300');
+            
+            const recipeCards = document.querySelectorAll('.recipe-card');
+            recipeCards.forEach(card => {
+                if (tag === 'all' || card.dataset.tag === tag) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Search function
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (currentPage === 'notes') {
+                const noteCards = document.querySelectorAll('.note-card');
+                noteCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    const content = card.querySelector('p').textContent.toLowerCase();
+                    if (title.includes(searchTerm) || content.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            } else if (currentPage === 'recipes') {
+                const recipeCards = document.querySelectorAll('.recipe-card');
+                recipeCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    if (title.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        // Initialize the app
+        showHome();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9776008b74786a01',t:'MTc1NjU3NDg4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
